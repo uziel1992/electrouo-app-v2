@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import AdminRegisterPayment from './AdminRegisterPayment'
 
 function formatDate(dateStr) {
   if (!dateStr) return '-'
@@ -17,6 +18,7 @@ const PAY_ICONS = { SINPE: '📱', Efectivo: '💵', Transferencia: '🏦' }
 export default function AdminCustomerDetail({ customer, onBack }) {
   const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [showRegister, setShowRegister] = useState(false)
 
   useEffect(() => { loadPayments() }, [customer])
 
@@ -56,6 +58,14 @@ export default function AdminCustomerDetail({ customer, onBack }) {
 
   return (
     <div className="px-4 pt-12 pb-6">
+      {showRegister && (
+        <AdminRegisterPayment
+          customer={customer}
+          onClose={() => setShowRegister(false)}
+          onSuccess={() => { setShowRegister(false); loadPayments() }}
+        />
+      )}
+
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button onClick={onBack} className="text-gray-400 p-2 -ml-2">
@@ -63,10 +73,16 @@ export default function AdminCustomerDetail({ customer, onBack }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold text-white">{customer.name}</h1>
           <p className="text-gray-500 text-xs">{customer.telefono || 'Sin teléfono'}</p>
         </div>
+        <button
+          onClick={() => setShowRegister(true)}
+          className="bg-brand-teal text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition-transform"
+        >
+          + Pago
+        </button>
       </div>
 
       {/* Global summary */}
