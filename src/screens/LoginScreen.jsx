@@ -21,8 +21,8 @@ export default function LoginScreen({ onLogin }) {
     try {
       const { data, error: sbError } = await supabase
         .from('customers')
-        .select('customer, phone, status, key, item_dec, item_cat, sell_price, pay_type')
-        .eq('phone', cleaned)
+        .select('customer, telefono, status, key, item_dec, item_cat, sell_price, pay_type')
+        .eq('telefono', cleaned)
         .neq('status', 'Loss')
 
       if (sbError) throw sbError
