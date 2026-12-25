@@ -7,6 +7,8 @@ import BottomNav from './components/BottomNav'
 import AdminLoginScreen from './screens/AdminLoginScreen'
 import AdminCustomerList from './screens/AdminCustomerList'
 import AdminCustomerDetail from './screens/AdminCustomerDetail'
+import AdminSinpe from './screens/AdminSinpe'
+import AdminNav from './components/AdminNav'
 
 export default function App() {
   const [customer, setCustomer] = useState(() => {
@@ -19,6 +21,7 @@ export default function App() {
   })
   const [adminView, setAdminView] = useState('list') // 'list' | 'detail'
   const [selectedCustomer, setSelectedCustomer] = useState(null)
+  const [adminTab, setAdminTab] = useState('customers') // 'customers' | 'sinpe'
 
   // Check for ?admin= URL param on load
   useEffect(() => {
@@ -58,7 +61,6 @@ export default function App() {
   }
 
   // --- ADMIN FLOW ---
-  // Check URL for admin route: /#admin or ?mode=admin
   const isAdminRoute = window.location.hash === '#admin' ||
     new URLSearchParams(window.location.search).has('admin')
 
@@ -66,6 +68,8 @@ export default function App() {
     if (!isAdmin) {
       return <AdminLoginScreen onLogin={handleAdminLogin} />
     }
+
+    // Detail view (no nav)
     if (adminView === 'detail' && selectedCustomer) {
       return (
         <div className="min-h-screen bg-brand-dark flex flex-col max-w-md mx-auto">
@@ -78,14 +82,20 @@ export default function App() {
         </div>
       )
     }
+
+    // Main admin with tabs
     return (
-      <div className="min-h-screen bg-brand-dark flex flex-col max-w-md mx-auto">
-        <div className="flex-1 overflow-y-auto pb-6">
-          <AdminCustomerList
-            onSelect={handleSelectCustomer}
-            onLogout={handleLogout}
-          />
+      <div className="min-h-screen bg-brand-dark flex flex-col max-w-md mx-auto relative">
+        <div className="flex-1 overflow-y-auto pb-20">
+          {adminTab === 'customers' && (
+            <AdminCustomerList
+              onSelect={handleSelectCustomer}
+              onLogout={handleLogout}
+            />
+          )}
+          {adminTab === 'sinpe' && <AdminSinpe />}
         </div>
+        <AdminNav activeTab={adminTab} onTabChange={setAdminTab} />
       </div>
     )
   }
